@@ -1,7 +1,8 @@
 #!/bin/zsh
-# Builds dist/NZBsweeper-<version>-macos.dmg: the universal SwiftUI app with par2cmdline-turbo and
+# Builds dist/NZBsweeper-<version>-macos.dmg: the universal egui app with par2cmdline-turbo and
 # 7-Zip in Contents/Resources/tools, signed and, when credentials are set, notarized and stapled.
 #
+#   UI=swift             package the SwiftUI app instead of the egui app
 #   MACOS_SIGN_IDENTITY  "Developer ID Application: Name (TEAMID)"; unset = ad-hoc (local testing only,
 #                        Gatekeeper blocks ad-hoc apps downloaded from the internet)
 #   Notarization (needs MACOS_SIGN_IDENTITY), one of:
@@ -40,7 +41,7 @@ fetch() {
 }
 
 echo "==> Building NZBsweeper.app $VERSION"
-UNIVERSAL="${UNIVERSAL:-1}" ./scripts/bundle.sh
+UI="${UI:-egui}" UNIVERSAL="${UNIVERSAL:-1}" ./scripts/bundle.sh
 
 echo "==> Bundling par2 and 7-Zip"
 TOOLS="$APP/Contents/Resources/tools"

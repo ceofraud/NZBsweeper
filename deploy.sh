@@ -1,6 +1,7 @@
 #!/usr/bin/env bash
 # Builds the release packages for macOS, Linux and Windows into dist/.
-#   macos    NZBsweeper-<v>-macos.dmg (universal SwiftUI app) via scripts/package-macos.sh. Needs a Mac.
+#   macos    NZBsweeper-<v>-macos.dmg (universal egui app; UI=swift for the SwiftUI app) via
+#            scripts/package-macos.sh. Needs a Mac.
 #   linux    nzbsweeper_<v>-1_<arch>.deb and NZBsweeper-<v>-<arch>.AppImage per architecture via
 #            scripts/package-linux.sh, in a container (podman or docker) on this machine's architecture;
 #            the other architecture is cross-compiled. On Linux the native one is built without a container.
@@ -14,7 +15,7 @@
 # Usage: ./deploy.sh [macos] [linux] [windows]      (no arguments: all three)
 # Environment:
 #   LINUX_ARCHS   Linux architectures (default "arm64 amd64")
-#   MACOS_SIGN_IDENTITY, NOTARY_*, UNIVERSAL   passed to scripts/package-macos.sh (see there)
+#   UI, MACOS_SIGN_IDENTITY, NOTARY_*, UNIVERSAL   passed to scripts/package-macos.sh (see there)
 set -euo pipefail
 cd "$(dirname "$0")"
 

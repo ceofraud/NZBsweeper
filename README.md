@@ -60,7 +60,7 @@ Packages for every platform are built by the `Package` workflow and attached to 
 | --- | --- |
 | Windows | `NZBsweeper-<v>-windows-x64-setup.exe` (per-user or all-users install), or the portable `.zip` |
 | Linux | `nzbsweeper_<v>-1_<arch>.deb`, or `NZBsweeper-<v>-<arch>.AppImage` |
-| macOS | `NZBsweeper-<v>-macos.dmg` (universal, Apple silicon and Intel) |
+| macOS | `NZBsweeper-<v>-macos.dmg` (the egui app, universal: Apple silicon and Intel) |
 
 The Windows installer, the AppImage and the DMG include par2 (par2cmdline-turbo) and 7-Zip. The `.deb` uses the
 distribution's `par2` and `7zip` packages. All packages register the `.nzb` file type.
@@ -98,7 +98,7 @@ Packaging scripts write to `dist/`:
 | --- | --- |
 | Windows | `.\scripts\package-windows.ps1` (needs Inno Setup 6) |
 | Linux | `./scripts/package-linux.sh` (needs `cargo install cargo-deb`) |
-| macOS | `./scripts/package-macos.sh` (signing and notarization are set by environment variables, see the script) |
+| macOS | `./scripts/package-macos.sh` (the egui app; `UI=swift` packages the SwiftUI app; signing and notarization are set by environment variables, see the script) |
 
 ## Project layout
 

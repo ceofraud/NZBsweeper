@@ -1,13 +1,13 @@
 #!/bin/zsh
 # Builds a release binary and wraps it in build/NZBsweeper.app (ad-hoc signed).
-# UI=swift (the default) builds the SwiftUI app on the Rust engine; UI=egui builds the egui app
-# (crates/sweeper-desktop). Both use the same bundle, so one replaces the other.
+# UI=egui (the default) builds the egui app (crates/sweeper-desktop); UI=swift builds the SwiftUI app
+# on the Rust engine. Both use the same bundle, so one replaces the other.
 # UNIVERSAL=1 builds for arm64 and x86_64 (needs `rustup target add x86_64-apple-darwin`).
 # scripts/package-macos.sh adds the bundled tools, signs with a Developer ID and makes the DMG.
 set -euo pipefail
 cd "$(dirname "$0")/.."
 
-UI="${UI:-swift}"
+UI="${UI:-egui}"
 VERSION="${VERSION:-$(sed -n 's/^version = "\([^"]*\)".*/\1/p' Cargo.toml | head -1)}"
 APP="build/NZBsweeper.app"
 # The build's git commit: the About panel shows it as the build number, "Version 0.1.0 (a2eda4c)".
