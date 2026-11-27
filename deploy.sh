@@ -2,7 +2,7 @@
 # Builds the release packages for macOS, Linux and Windows into dist/.
 #   macos    NZBsweeper-<v>-macos.dmg (universal egui app; UI=swift for the SwiftUI app) via
 #            scripts/package-macos.sh. Needs a Mac.
-#   linux    nzbsweeper_<v>-1_<arch>.deb and NZBsweeper-<v>-<arch>.AppImage per architecture via
+#   linux    nzbsweeper_<v>_<arch>.deb and NZBsweeper-<v>-<arch>.AppImage per architecture via
 #            scripts/package-linux.sh, in a container (podman or docker) on this machine's architecture;
 #            the other architecture is cross-compiled. On Linux the native one is built without a container.
 #   windows  NZBsweeper-<v>-windows-x64-portable.zip, cross-compiled with MinGW-w64 in the same container

@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Builds the Linux packages into dist/:
-#   nzbsweeper_<version>-1_<arch>.deb   (needs cargo-deb; par2 and 7-Zip come from the distribution)
+#   nzbsweeper_<version>_<arch>.deb     (needs cargo-deb; par2 and 7-Zip come from the distribution)
 #   NZBsweeper-<version>-<arch>.AppImage (bundles par2cmdline-turbo and 7-Zip)
 # Runs on x86_64 and aarch64. Build on the oldest distribution you support: the binary needs its glibc.
 # LINUX_ARCH=x86_64|aarch64 cross-compiles for the other architecture (needs its rustup target and

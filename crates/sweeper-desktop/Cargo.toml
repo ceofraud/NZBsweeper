@@ -48,6 +48,8 @@ winresource = "0.1" # icon and version info for the Windows .exe (build.rs)
 # `cargo deb -p sweeper-desktop` (scripts/package-linux.sh). Paths are relative to this crate.
 [package.metadata.deb]
 name = "nzbsweeper"
+# No Debian revision: nzbsweeper_<v>_<arch>.deb instead of cargo-deb's default "-1".
+revision = ""
 maintainer = "ceofraud <ceofraud@users.noreply.github.com>"
 copyright = "ceofraud"
 section = "net"

@@ -2,7 +2,7 @@
 # on this machine; see scripts\container.ps1).
 #   windows  NZBsweeper-<v>-windows-x64-portable.zip, cross-compiled with MinGW-w64 in the container
 #            (scripts/package-windows-cross.sh). The Inno Setup installer needs Windows tools and is not built.
-#   linux    nzbsweeper_<v>-1_<arch>.deb and NZBsweeper-<v>-<arch>.AppImage per architecture via
+#   linux    nzbsweeper_<v>_<arch>.deb and NZBsweeper-<v>-<arch>.AppImage per architecture via
 #            scripts/package-linux.sh, in the container on this machine's architecture;
 #            the other architecture is cross-compiled.
 #   macos    needs a Mac: skipped here (run ./deploy.sh macos there).

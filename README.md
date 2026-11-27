@@ -59,7 +59,7 @@ Packages for every platform are built by the `Package` workflow and attached to 
 | Platform | Package |
 | --- | --- |
 | Windows | `NZBsweeper-<v>-windows-x64-setup.exe` (per-user or all-users install), or the portable `.zip` |
-| Linux | `nzbsweeper_<v>-1_<arch>.deb`, or `NZBsweeper-<v>-<arch>.AppImage` |
+| Linux | `nzbsweeper_<v>_<arch>.deb`, or `NZBsweeper-<v>-<arch>.AppImage` |
 | macOS | `NZBsweeper-<v>-macos.dmg` (the egui app, universal: Apple silicon and Intel) |
 
 The Windows installer, the AppImage and the DMG include par2 (par2cmdline-turbo) and 7-Zip. The `.deb` uses the
