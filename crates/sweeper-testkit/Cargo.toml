@@ -1,0 +1,11 @@
+[package]
+name = "sweeper-testkit"
+description = "Fake NNTP and HTTP servers and test-release builders for NZBsweeper tests"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+publish = false
+
+[dependencies]
+crc32fast.workspace = true
+uuid.workspace = true

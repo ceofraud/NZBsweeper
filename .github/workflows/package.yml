@@ -1,0 +1,156 @@
+name: Package
+
+# Builds the installers and packages, installs each one on a clean runner to check it, and attaches
+# them to a draft GitHub release for v* tags.
+on:
+  push:
+    branches: [main]
+    tags: ["v*"]
+  pull_request:
+    paths:
+      - "packaging/**"
+      - "scripts/**"
+      - "crates/sweeper-desktop/**"
+      - ".github/workflows/package.yml"
+  workflow_dispatch:
+
+jobs:
+  linux:
+    # The oldest supported Ubuntu: the binary needs the glibc it was built against.
+    runs-on: ubuntu-22.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+      - uses: Swatinem/rust-cache@v2
+      - uses: taiki-e/install-action@v2
+        with:
+          tool: cargo-deb
+      - name: Build .deb and AppImage
+        run: ./scripts/package-linux.sh
+      - name: Validate desktop integration files
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y desktop-file-utils appstream shared-mime-info
+          desktop-file-validate packaging/linux/com.ceofraud.nzbsweeper.desktop
+          appstreamcli validate --no-net packaging/linux/com.ceofraud.nzbsweeper.metainfo.xml
+      - name: Install the .deb and check it
+        run: |
+          sudo apt-get install -y ./dist/nzbsweeper_*.deb
+          nzbsweeper --version | tee version.txt
+          grep -q "^par2: /usr/bin/par2" version.txt
+          grep -Eq "^7-Zip: /usr/bin/7z" version.txt
+          test -f /usr/share/applications/com.ceofraud.nzbsweeper.desktop
+          test -f /usr/share/icons/hicolor/256x256/apps/com.ceofraud.nzbsweeper.png
+          # dpkg's shared-mime-info trigger compiles the .nzb type into the MIME database.
+          test -f /usr/share/mime/application/x-nzb.xml
+          sudo apt-get remove -y nzbsweeper
+      - uses: actions/upload-artifact@v4
+        with:
+          name: linux-x86_64
+          path: dist/*
+          if-no-files-found: error
+
+  windows:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+      - uses: Swatinem/rust-cache@v2
+      - name: Install Inno Setup
+        run: |
+          if (-not (Test-Path "${env:ProgramFiles(x86)}\Inno Setup 6\ISCC.exe")) { choco install -y innosetup }
+      - name: Build installer and portable zip
+        run: ./scripts/package-windows.ps1
+      - name: Install silently and check it
+        run: |
+          $setup = Get-ChildItem dist\*-setup.exe | Select-Object -First 1
+          Start-Process $setup.FullName -ArgumentList '/VERYSILENT', '/SUPPRESSMSGBOXES', '/NORESTART', '/CURRENTUSER', '/TASKS=associate' -Wait
+          $app = "$env:LOCALAPPDATA\Programs\NZBsweeper"
+          Start-Process "$app\nzbsweeper.exe" -ArgumentList '--version' -Wait -NoNewWindow -RedirectStandardOutput version.txt
+          $out = Get-Content -Raw version.txt
+          Write-Host $out
+          if ($out -notmatch [regex]::Escape("$app\tools\par2.exe")) { throw 'installed app does not find par2' }
+          if ($out -notmatch [regex]::Escape("$app\tools\7z.exe")) { throw 'installed app does not find 7-Zip' }
+          $progId = (Get-ItemProperty 'HKCU:\Software\Classes\.nzb').'(default)'
+          if ($progId -ne 'NZBsweeper.nzb') { throw ".nzb is associated with '$progId'" }
+          $command = (Get-ItemProperty 'HKCU:\Software\Classes\NZBsweeper.nzb\shell\open\command').'(default)'
+          Write-Host "open command: $command"
+          Start-Process "$app\unins000.exe" -ArgumentList '/VERYSILENT', '/SUPPRESSMSGBOXES', '/NORESTART' -Wait
+          Start-Sleep -Seconds 3
+          if (Test-Path "$app\nzbsweeper.exe") { throw 'uninstall left nzbsweeper.exe behind' }
+          if (Test-Path 'HKCU:\Software\Classes\NZBsweeper.nzb') { throw 'uninstall left the file association behind' }
+      - uses: actions/upload-artifact@v4
+        with:
+          name: windows-x64
+          path: dist/*
+          if-no-files-found: error
+
+  macos:
+    runs-on: macos-latest
+    env:
+      MACOS_CERTIFICATE: ${{ secrets.MACOS_CERTIFICATE }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: aarch64-apple-darwin, x86_64-apple-darwin
+      - uses: Swatinem/rust-cache@v2
+      # Optional secrets: MACOS_CERTIFICATE (base64 .p12 of a "Developer ID Application" certificate),
+      # MACOS_CERTIFICATE_PASSWORD, MACOS_SIGN_IDENTITY, and for notarization NOTARY_APPLE_ID,
+      # NOTARY_PASSWORD (app-specific password) and NOTARY_TEAM_ID. Without them the DMG is ad-hoc signed.
+      - name: Import the signing certificate
+        if: env.MACOS_CERTIFICATE != ''
+        env:
+          MACOS_CERTIFICATE_PASSWORD: ${{ secrets.MACOS_CERTIFICATE_PASSWORD }}
+        run: |
+          keychain="$RUNNER_TEMP/signing.keychain-db"
+          password="$(openssl rand -hex 16)"
+          echo "$MACOS_CERTIFICATE" | base64 --decode > "$RUNNER_TEMP/certificate.p12"
+          security create-keychain -p "$password" "$keychain"
+          security set-keychain-settings -lut 21600 "$keychain"
+          security unlock-keychain -p "$password" "$keychain"
+          security import "$RUNNER_TEMP/certificate.p12" -P "$MACOS_CERTIFICATE_PASSWORD" -A -t cert -f pkcs12 -k "$keychain"
+          security set-key-partition-list -S apple-tool:,apple: -k "$password" "$keychain"
+          security list-keychains -d user -s "$keychain" $(security list-keychains -d user | tr -d '"')
+          rm "$RUNNER_TEMP/certificate.p12"
+      - name: Build the DMG
+        env:
+          MACOS_SIGN_IDENTITY: ${{ secrets.MACOS_SIGN_IDENTITY }}
+          NOTARY_APPLE_ID: ${{ secrets.NOTARY_APPLE_ID }}
+          NOTARY_PASSWORD: ${{ secrets.NOTARY_PASSWORD }}
+          NOTARY_TEAM_ID: ${{ secrets.NOTARY_TEAM_ID }}
+        run: ./scripts/package-macos.sh
+      - name: Check the DMG
+        run: |
+          dmg="$(ls dist/*.dmg)"
+          mount="$(hdiutil attach -nobrowse -readonly "$dmg" | tail -1 | cut -f3-)"
+          app="$mount/NZBsweeper.app"
+          codesign --verify --deep --strict --verbose=2 "$app"
+          lipo -info "$app/Contents/MacOS/NZBsweeper" | grep -q "x86_64 arm64\|arm64 x86_64"
+          test -x "$app/Contents/Resources/tools/par2" && test -x "$app/Contents/Resources/tools/7zz"
+          "$app/Contents/Resources/tools/7zz" i > /dev/null
+          /usr/libexec/PlistBuddy -c "Print :CFBundleDocumentTypes:0:LSItemContentTypes:0" "$app/Contents/Info.plist"
+          hdiutil detach "$mount"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: macos-universal
+          path: dist/*
+          if-no-files-found: error
+
+  release:
+    if: startsWith(github.ref, 'refs/tags/v')
+    needs: [linux, windows, macos]
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          path: dist
+          merge-multiple: true
+      - name: Create a draft release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          cd dist && sha256sum * > SHA256SUMS.txt
+          gh release create "$GITHUB_REF_NAME" * --repo "$GITHUB_REPOSITORY" --draft --generate-notes --title "NZBsweeper ${GITHUB_REF_NAME#v}"

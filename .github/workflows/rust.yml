@@ -1,0 +1,53 @@
+name: Rust
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  test:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, macos-latest, windows-latest]
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+      - uses: Swatinem/rust-cache@v2
+
+      - name: Install tools (Linux)
+        if: runner.os == 'Linux'
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y par2 7zip
+      - name: Install tools (macOS)
+        if: runner.os == 'macOS'
+        run: brew install par2 sevenzip
+      - name: Install tools (Windows)
+        if: runner.os == 'Windows'
+        run: choco install -y 7zip par2cmdline
+
+      - name: Test
+        run: cargo test --workspace
+        env:
+          NZBSWEEPER_CREDENTIALS: memory
+      - name: Build desktop app
+        run: cargo build --release -p sweeper-desktop
+
+  swiftui-app:
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+      - uses: Swatinem/rust-cache@v2
+      - name: Build the Rust engine for Swift
+        run: ./scripts/build-rust.sh
+      - name: Test the Swift bridge
+        run: swift test
+        env:
+          NZBSWEEPER_CREDENTIALS: memory
+      - name: Build the app
+        run: swift build -c release --product NZBsweeper

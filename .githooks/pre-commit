@@ -1,0 +1,5 @@
+#!/bin/sh
+# Every commit raises the patch version by one (scripts/bump-version.sh --staged).
+# Turned on once per clone with: git config core.hooksPath .githooks
+version="$("$(git rev-parse --show-toplevel)/scripts/bump-version.sh" --staged)" || exit 1
+echo "NZBsweeper $version" >&2

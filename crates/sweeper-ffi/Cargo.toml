@@ -1,0 +1,22 @@
+[package]
+name = "sweeper-ffi"
+description = "UniFFI bindings of the NZBsweeper engine for the native macOS (SwiftUI) app"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+publish = false
+
+[lib]
+crate-type = ["staticlib", "cdylib", "lib"]
+name = "sweeper_ffi"
+
+[[bin]]
+name = "uniffi-bindgen"
+path = "src/bin/uniffi-bindgen.rs"
+
+[dependencies]
+sweeper-core.workspace = true
+uuid.workspace = true
+serde_json = "1"
+chrono = "0.4"
+uniffi = { version = "0.32", features = ["cli"] }

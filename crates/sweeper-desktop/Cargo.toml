@@ -1,0 +1,73 @@
+[package]
+name = "sweeper-desktop"
+description = "NZBsweeper desktop app (egui) for Linux, Windows and macOS"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+publish = false
+
+[[bin]]
+name = "nzbsweeper"
+path = "src/main.rs"
+
+[dependencies]
+sweeper-core.workspace = true
+uuid.workspace = true
+eframe = { version = "0.37", default-features = false, features = ["clipboard", "default_fonts", "glow", "persistence", "wayland", "x11", "accesskit"] }
+egui = { version = "0.37", features = ["monochrome_emoji_fonts"] }
+rfd = "0.17"
+notify-rust = "4"
+open = "5"
+chrono = "0.4"
+serde = { version = "1", features = ["derive"] }
+
+# macOS: the native menu bar and an sRGB window, so colors match AppKit apps.
+[target.'cfg(target_os = "macos")'.dependencies]
+muda = { version = "0.17", default-features = false }
+objc2 = "0.6"
+objc2-app-kit = { version = "0.3", default-features = false, features = ["std", "NSApplication", "NSColorSpace", "NSImage", "NSMenu", "NSMenuItem", "NSResponder", "NSWindow"] }
+objc2-foundation = { version = "0.3", default-features = false, features = ["std", "NSArray", "NSString"] } # menu icons (native_menu)
+
+# Windows: follows the light/dark app mode while running (platform::follow_windows_theme).
+[target.'cfg(windows)'.dependencies]
+windows-sys = { version = "0.61", features = ["Win32_Foundation", "Win32_System_Registry"] }
+raw-window-handle = "0.6" # platform::file_dialog: the main window as the dialogs' owner
+
+# Linux: winit's Adwaita-style window decorations (title and buttons) on Wayland compositors without
+# server-side ones (GNOME), instead of its bare fallback frame. eframe turns off winit's default features.
+[target.'cfg(target_os = "linux")'.dependencies]
+winit = { version = "0.30", default-features = false, features = ["wayland-csd-adwaita"] }
+libc = "0.2" # prctl: platform::follow_linux_theme
+
+[dev-dependencies]
+png = "0.18" # examples/icons.rs
+
+[build-dependencies]
+winresource = "0.1" # icon and version info for the Windows .exe (build.rs)
+
+# `cargo deb -p sweeper-desktop` (scripts/package-linux.sh). Paths are relative to this crate.
+[package.metadata.deb]
+name = "nzbsweeper"
+maintainer = "ceofraud <ceofraud@users.noreply.github.com>"
+copyright = "ceofraud"
+section = "net"
+priority = "optional"
+extended-description = """\
+A Usenet downloader: NZB queue with smart PAR2 fetching, primary and backup servers, \
+automatic verify, repair and extraction, and a remote API for Sonarr and Radarr."""
+# winit and glow load X11/Wayland, xkbcommon and EGL/GL at runtime, so dpkg-shlibdeps cannot see them.
+depends = "$auto, libegl1, libxkbcommon0"
+recommends = "par2, 7zip | p7zip-full, xdg-desktop-portal"
+assets = [
+    ["target/release/nzbsweeper", "usr/bin/", "755"],
+    ["../../packaging/linux/com.ceofraud.nzbsweeper.desktop", "usr/share/applications/", "644"],
+    ["../../packaging/linux/com.ceofraud.nzbsweeper.metainfo.xml", "usr/share/metainfo/", "644"],
+    ["../../packaging/linux/com.ceofraud.nzbsweeper.mime.xml", "usr/share/mime/packages/com.ceofraud.nzbsweeper.xml", "644"],
+    ["../../packaging/icons/nzbsweeper-16.png", "usr/share/icons/hicolor/16x16/apps/com.ceofraud.nzbsweeper.png", "644"],
+    ["../../packaging/icons/nzbsweeper-32.png", "usr/share/icons/hicolor/32x32/apps/com.ceofraud.nzbsweeper.png", "644"],
+    ["../../packaging/icons/nzbsweeper-48.png", "usr/share/icons/hicolor/48x48/apps/com.ceofraud.nzbsweeper.png", "644"],
+    ["../../packaging/icons/nzbsweeper-64.png", "usr/share/icons/hicolor/64x64/apps/com.ceofraud.nzbsweeper.png", "644"],
+    ["../../packaging/icons/nzbsweeper-128.png", "usr/share/icons/hicolor/128x128/apps/com.ceofraud.nzbsweeper.png", "644"],
+    ["../../packaging/icons/nzbsweeper-256.png", "usr/share/icons/hicolor/256x256/apps/com.ceofraud.nzbsweeper.png", "644"],
+    ["../../packaging/icons/nzbsweeper-512.png", "usr/share/icons/hicolor/512x512/apps/com.ceofraud.nzbsweeper.png", "644"],
+]

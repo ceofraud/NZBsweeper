@@ -1,0 +1,11 @@
+.build/
+build/
+.swiftpm/
+re/
+/target
+/Sources/NZBsweeperEngine/Generated/
+/dist/
+/temp/
+.DS_Store
+Thumbs.db
+desktop.ini

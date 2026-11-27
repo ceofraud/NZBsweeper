@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Installed as /usr/share/mime/packages/com.ceofraud.nzbsweeper.xml -->
+<mime-info xmlns="http://www.freedesktop.org/standards/shared-mime-info">
+  <mime-type type="application/x-nzb">
+    <comment>NZB file</comment>
+    <sub-class-of type="application/xml"/>
+    <glob pattern="*.nzb"/>
+    <root-XML namespaceURI="http://www.newzbin.com/DTD/2003/nzb" localName="nzb"/>
+  </mime-type>
+</mime-info>

@@ -1,0 +1,13 @@
+[Desktop Entry]
+Type=Application
+Name=NZBsweeper
+GenericName=Usenet Downloader
+Comment=Download NZB files from Usenet, then repair and extract them
+Exec=nzbsweeper %F
+Icon=com.ceofraud.nzbsweeper
+Terminal=false
+Categories=Network;FileTransfer;
+MimeType=application/x-nzb;
+Keywords=usenet;nzb;newsgroup;nntp;download;
+StartupNotify=true
+StartupWMClass=com.ceofraud.nzbsweeper

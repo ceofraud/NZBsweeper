@@ -1,0 +1,24 @@
+[workspace]
+resolver = "3"
+members = ["crates/*"]
+
+[workspace.package]
+version = "0.1.0"
+edition = "2024"
+rust-version = "1.88"
+
+[workspace.dependencies]
+sweeper-core = { path = "crates/sweeper-core" }
+sweeper-testkit = { path = "crates/sweeper-testkit" }
+crc32fast = "1.5"
+uuid = { version = "1.18", features = ["v4", "serde"] }
+
+[profile.release]
+lto = "thin"
+codegen-units = 4
+
+# yEnc decoding and CRC are hot loops; keep tests fast too.
+[profile.dev.package."*"]
+opt-level = 2
+[profile.test]
+opt-level = 1
